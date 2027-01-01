@@ -5,7 +5,11 @@
 #import "Il2CppResolver.h"
 #import "Offsets.h"
 #import "Config.h"
-#import <substrate.h>
+#import "dobby.h"
+
+// MSHookFunction -> Dobby shim (substrate-free, works on sideload)
+#define MSHookFunction(target, repl, orig) \
+    DobbyHook((void*)(target), (dobby_dummy_func_t)(repl), (dobby_dummy_func_t*)(orig))
 
 typedef void (*applySkin_fn)(void* self, void* weapon, int32_t skinId);
 typedef void* (*getSkinById_fn)(void* self, int32_t skinId);
@@ -18,8 +22,6 @@ static Il2CppClass* g_clsSkinMgr = NULL;
 static Il2CppClass* g_clsSkinApp = NULL;
 static Il2CppClass* g_clsWeapon  = NULL;
 
-// The known weapon/skin catalogue is seeded with common keys; it is extended
-// at runtime as ApplySkin fires for weapons we have not seen yet.
 static NSMutableDictionary<NSString*, NSMutableSet<NSNumber*>*>* g_catalogue;
 
 static NSString* weaponKeyForInstance(void* weapon) {
@@ -35,7 +37,6 @@ static void hook_ApplySkin(void* self, void* weapon, int32_t skinId) {
         NSNumber* forced = c.skinMap[key];
         if (forced && forced.integerValue > 0) skinId = (int32_t)forced.integerValue;
 
-        // catalogue learning
         if (!g_catalogue) g_catalogue = [NSMutableDictionary new];
         NSMutableSet* set = g_catalogue[key];
         if (!set) { set = [NSMutableSet new]; g_catalogue[key] = set; }
@@ -45,7 +46,6 @@ static void hook_ApplySkin(void* self, void* weapon, int32_t skinId) {
 }
 
 static void* hook_GetSkinById(void* self, int32_t skinId) {
-    // no override here — ApplySkin is the one with the weapon context.
     return orig_getSkinById(self, skinId);
 }
 
