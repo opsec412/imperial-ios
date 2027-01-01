@@ -8,7 +8,7 @@ static getHealth_fn fn_getHealth = NULL;
 static Il2CppClass* g_clsPlayerE = NULL;
 static BOOL g_healthResolved = NO;
 
-extern void* Imp_LocalPlayer(void);
+extern "C" void* Imp_LocalPlayer(void);
 
 @implementation ImpESPView {
     CADisplayLink* _link;
