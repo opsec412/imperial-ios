@@ -1,12 +1,9 @@
-// Tweak.xm — dylib entry point. Fires on process load inside Standoff2.
-// 1) Waits until UnityFramework has loaded its il2cpp runtime.
-// 2) Boots the resolver, installs all il2cpp hooks, attaches ESP + menu.
-// 3) Installs a global 3-finger-tap recognizer to toggle the menu.
 #import <UIKit/UIKit.h>
 #import "Il2CppResolver.h"
 #import "Menu.h"
 #import "ESP.h"
 #import "Config.h"
+#import "AntiDetect.h"
 
 @interface ImpHooks : NSObject
 + (void)install;
@@ -42,7 +39,6 @@ static void bootstrapOnce(void) {
     [ImpConfig.shared load];
 
     dispatch_async(dispatch_get_main_queue(), ^{
-        // triple-finger tap anywhere toggles the menu
         UITapGestureRecognizer* r = [[UITapGestureRecognizer alloc] initWithTarget:ImpMenu.shared action:@selector(toggle)];
         r.numberOfTouchesRequired = 3;
         r.cancelsTouchesInView = NO;
@@ -57,6 +53,10 @@ static void bootstrapOnce(void) {
 }
 
 %ctor {
+    // CRITICAL: AntiDetect installs SYNCHRONOUSLY at dylib load,
+    // before Standoff2's anti-cheat can phone home.
+    [AntiDetect install];
+
     @autoreleasepool {
         dispatch_async(dispatch_get_main_queue(), ^{
             dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.5 * NSEC_PER_SEC)),
