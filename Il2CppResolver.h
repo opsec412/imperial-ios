@@ -5,16 +5,16 @@
 #import <dlfcn.h>
 #include <stdint.h>
 
-typedef void* Il2CppClass;
-typedef void* Il2CppObject;
-typedef void* Il2CppMethod;
-typedef void* Il2CppField;
-typedef void* Il2CppImage;
-typedef void* Il2CppAssembly;
-typedef void* Il2CppDomain;
-typedef void* Il2CppArray;
-typedef void* Il2CppString;
-typedef void* Il2CppType;
+typedef void Il2CppClass;
+typedef void Il2CppObject;
+typedef void Il2CppMethod;
+typedef void Il2CppField;
+typedef void Il2CppImage;
+typedef void Il2CppAssembly;
+typedef void Il2CppDomain;
+typedef void Il2CppArray;
+typedef void Il2CppString;
+typedef void Il2CppType;
 
 typedef Il2CppDomain*   (*il2cpp_domain_get_t)(void);
 typedef const Il2CppAssembly** (*il2cpp_domain_get_assemblies_t)(const Il2CppDomain*, size_t*);
