@@ -6,4 +6,4 @@ Description: Standoff 2 ios internal — aimbot, silent aim, esp, skin changer. 
 Maintainer: Olivia <https://discord.gg/ojailbreaks>
 Author: Olivia
 Section: Tweaks
-Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)
+Depends: firmware (>= 15.0)
