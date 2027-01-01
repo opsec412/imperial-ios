@@ -5,6 +5,9 @@
 #import "Il2CppResolver.h"
 #import "Offsets.h"
 #import "Config.h"
+
+#include <stdint.h>
+#include <sys/types.h>
 #import "dobby.h"
 
 // MSHookFunction -> Dobby shim (substrate-free, works on sideload)
