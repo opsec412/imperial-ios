@@ -66,7 +66,6 @@ static bool hook_weapon_fire(void* self) {
             // Here we just snap: bestTarget -> set local aim direction.
             void* local = Imp_LocalPlayer();
             if (local) {
-                extern Il2CppClass* g_clsPlayer;   // from AimCore.mm
                 Il2CppClass* cp = [Il2Cpp classFromName:NS_ROOT name:CLS_PLAYER];
                 setAimDir_fn setDir = (setAimDir_fn)[Il2Cpp methodPtr:cp name:"SetAimDirection" argc:1];
                 getHead2_fn  gHead  = (getHead2_fn) [Il2Cpp methodPtr:cp name:M_PLAYER_GET_HEAD argc:0];
