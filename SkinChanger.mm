@@ -9,7 +9,7 @@
 
 // MSHookFunction -> Dobby shim (substrate-free, works on sideload)
 #define MSHookFunction(target, repl, orig) \
-    DobbyHook((void*)(target), (dobby_dummy_func_t)(repl), (dobby_dummy_func_t*)(orig))
+    DobbyHook((void*)(target), (void*)(repl), (void**)(orig))
 
 typedef void (*applySkin_fn)(void* self, void* weapon, int32_t skinId);
 typedef void* (*getSkinById_fn)(void* self, int32_t skinId);
