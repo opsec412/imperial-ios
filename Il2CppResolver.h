@@ -35,7 +35,7 @@ typedef const char* (*il2cpp_image_get_name_t)(const Il2CppImage*);
 typedef Il2CppObject* (*il2cpp_runtime_invoke_t)(const Il2CppMethod*, void*, void**, void**);
 
 @interface Il2Cpp : NSObject
-+ (void)initialize;
++ (void)bootstrap;
 + (BOOL)ready;
 + (Il2CppClass*)classFromImage:(const char*)image ns:(const char*)ns name:(const char*)name;
 + (Il2CppClass*)classFromName:(const char*)ns name:(const char*)name;   // scans all images
