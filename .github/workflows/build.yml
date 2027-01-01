@@ -27,10 +27,9 @@ jobs:
           mkdir -p "$THEOS/sdks"
           cd "$THEOS/sdks"
           if [ ! -d "iPhoneOS16.5.sdk" ]; then
-            curl -LO https://github.com/theos/sdks/archive/master.zip
-            unzip -q master.zip
-            mv sdks-master/iPhoneOS16.5.sdk . 2>/dev/null || mv sdks-master/*.sdk . 2>/dev/null || true
-            rm -rf sdks-master master.zip
+            git clone --depth 1 https://github.com/theos/sdks.git temp-sdks
+            mv temp-sdks/iPhoneOS16.5.sdk . 2>/dev/null || mv temp-sdks/iPhoneOS*.sdk .
+            rm -rf temp-sdks
           fi
           ls -la "$THEOS/sdks/"
 
