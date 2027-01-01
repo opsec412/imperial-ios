@@ -12,7 +12,7 @@
 
 // MSHookFunction -> Dobby shim (substrate-free, works on sideload)
 #define MSHookFunction(target, repl, orig) \
-    DobbyHook((void*)(target), (dobby_dummy_func_t)(repl), (dobby_dummy_func_t*)(orig))
+    DobbyHook((void*)(target), (void*)(repl), (void**)(orig))
 
 extern "C" void Imp_SetEntityManagerInstance(void* inst);
 extern "C" void Imp_SetLocalPlayerInstance(void* inst);
