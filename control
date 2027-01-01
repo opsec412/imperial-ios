@@ -1,0 +1,9 @@
+Package: com.olivia.imperial
+Name: Imperial
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Standoff 2 ios internal — aimbot, silent aim, esp, skin changer. Built by Olivia.
+Maintainer: Olivia <https://discord.gg/ojailbreaks>
+Author: Olivia
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000), firmware (>= 15.0)
