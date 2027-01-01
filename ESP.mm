@@ -77,7 +77,6 @@ static inline CGFloat dist3(v3_t a, v3_t b) {
 
     AimCore* aim = AimCore.shared;
     NSArray<NSValue*>* enemies = [aim cachedEnemies];
-    void* local = (void*)[self perform:@selector(localPlayer)];  // compile-time fallback
     extern void* Imp_LocalPlayer(void);
     local = Imp_LocalPlayer();
 
@@ -161,7 +160,6 @@ static inline CGFloat dist3(v3_t a, v3_t b) {
         }
 
         if (c.espSkeleton) {
-            extern getBone_fn getBoneFn;
             // skeleton draw: read bones via aim's helper
             for (size_t i = 0; i < sizeof(kSkelLinks)/sizeof(kSkelLinks[0]); i++) {
                 int a = kSkelLinks[i][0], b = kSkelLinks[i][1];
