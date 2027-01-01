@@ -32,7 +32,7 @@ static void bootstrapOnce(void) {
     if (done) return;
     done = YES;
 
-    [Il2Cpp initialize];
+    [Il2Cpp bootstrap];
     if (![Il2Cpp ready]) {
         NSLog(@"[IMP] il2cpp failed to initialize — aborting hook install");
         return;
