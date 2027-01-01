@@ -7,14 +7,17 @@
 #import "AimCore.h"
 #import "SkinChanger.h"
 #import "ESP.h"
-#import <substrate.h>
+#import "dobby.h"
 #import <UIKit/UIKit.h>
+
+// MSHookFunction -> Dobby shim (substrate-free, works on sideload)
+#define MSHookFunction(target, repl, orig) \
+    DobbyHook((void*)(target), (dobby_dummy_func_t)(repl), (dobby_dummy_func_t*)(orig))
 
 extern "C" void Imp_SetEntityManagerInstance(void* inst);
 extern "C" void Imp_SetLocalPlayerInstance(void* inst);
 extern "C" void* Imp_LocalPlayer(void);
 
-// ---- signatures ----
 typedef void (*voidInst_fn)(void* self);
 typedef bool (*fire_fn)(void* self);
 typedef bool (*tryFire_fn)(void* self, v3_t* outDir);
@@ -30,8 +33,6 @@ static voidInst_fn      orig_local_awake = NULL;
 static voidInst_fn      orig_entity_awake = NULL;
 static fire_fn          orig_weapon_fire = NULL;
 static tryFire_fn       orig_weapon_tryFire = NULL;
-static voidInst_fn      orig_recoil_apply = NULL;
-static voidInst_fn      orig_spread_get = NULL;
 
 static void hook_player_lateUpdate(void* self) {
     if (orig_player_lateUpdate) orig_player_lateUpdate(self);
@@ -56,14 +57,6 @@ static bool hook_weapon_fire(void* self) {
     if (c.aimEnabled && c.aimSilent) {
         Il2CppObject* tgt = [AimCore.shared findBestTarget];
         if (tgt) {
-            // Silent aim: replace the shot's direction inside Fire.
-            // Standoff's Fire reads aim direction from the camera's transform.
-            // The cleanest injection path is to temporarily spoof the local
-            // player's aim direction for the duration of the call, by patching
-            // the camera's rotation via Il2Cpp; since doing that safely needs a
-            // tight revert, we instead use the TryFire path when available and
-            // fall back to Fire only with aim-assist (no snap).
-            // Here we just snap: bestTarget -> set local aim direction.
             void* local = Imp_LocalPlayer();
             if (local) {
                 Il2CppClass* cp = [Il2Cpp classFromName:NS_ROOT name:CLS_PLAYER];
@@ -97,20 +90,6 @@ static bool hook_weapon_tryFire(void* self, v3_t* outDir) {
         }
     }
     return r;
-}
-
-// No-recoil / no-spread patches — nop out the apply/get by returning
-// identity (0 recoil, 0 spread). These are OPTIONAL and disabled by default
-// because AxleBolt server validates shot spread on every round.
-static void hook_recoil_apply(void* self) {
-    // Deliberately empty when server-safe anti-recoil is wanted.
-    // For a silent aim build we keep the recoil to stay consistent with the
-    // server's hit verification, so we just call orig.
-    if (orig_recoil_apply) orig_recoil_apply(self);
-}
-
-static void hook_spread_get(void* self) {
-    if (orig_spread_get) orig_spread_get(self);
 }
 
 @interface ImpHooks : NSObject
