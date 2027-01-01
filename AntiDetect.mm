@@ -2,9 +2,6 @@
 #import <objc/runtime.h>
 #import <mach-o/dyld.h>
 #import <sys/sysctl.h>
-#import <Security/SecCode.h>
-#import <Security/SecStaticCode.h>
-#import <Security/SecRequirement.h>
 #import <dlfcn.h>
 #import <string.h>
 #include <stdint.h>
@@ -56,18 +53,6 @@ static intptr_t hook_image_slide(uint32_t i) {
     return orig_image_slide(i);
 }
 
-// Security framework codesign validity check — always pass
-static OSStatus (*orig_SecCheck)(SecStaticCodeRef, SecCSFlags, SecRequirementRef) = NULL;
-static OSStatus hook_SecCheck(SecStaticCodeRef sc, SecCSFlags f, SecRequirementRef r) {
-    return errSecSuccess;
-}
-
-static OSStatus (*orig_SecCheckErr)(SecStaticCodeRef, SecCSFlags, SecRequirementRef, CFErrorRef*) = NULL;
-static OSStatus hook_SecCheckErr(SecStaticCodeRef sc, SecCSFlags f, SecRequirementRef r, CFErrorRef *e) {
-    if (e) *e = NULL;
-    return errSecSuccess;
-}
-
 // sysctl anti-debug — strip P_TRACED flag
 static int (*orig_sysctl)(int*, u_int, void*, size_t*, void*, size_t) = NULL;
 static int hook_sysctl(int *name, u_int nl, void *op, size_t *ol, void *np, size_t nlen) {
@@ -91,8 +76,6 @@ static int hook_sysctl(int *name, u_int nl, void *op, size_t *ol, void *np, size
     DobbyHook((void*)_dyld_get_image_name, (void*)hook_image_name, (void**)&orig_image_name);
     DobbyHook((void*)_dyld_get_image_header, (void*)hook_image_header, (void**)&orig_image_header);
     DobbyHook((void*)_dyld_get_image_vmaddr_slide, (void*)hook_image_slide, (void**)&orig_image_slide);
-    DobbyHook((void*)SecStaticCodeCheckValidity, (void*)hook_SecCheck, (void**)&orig_SecCheck);
-    DobbyHook((void*)SecStaticCodeCheckValidityWithErrors, (void*)hook_SecCheckErr, (void**)&orig_SecCheckErr);
     DobbyHook((void*)sysctl, (void*)hook_sysctl, (void**)&orig_sysctl);
     NSLog(@"[IMP/antidetect] installed");
 }
