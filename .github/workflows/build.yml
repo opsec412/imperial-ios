@@ -5,7 +5,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-13
     env:
       THEOS: /Users/runner/theos
 
@@ -32,6 +32,9 @@ jobs:
             rm -rf temp-sdks
           fi
           ls -la "$THEOS/sdks/"
+
+      - name: Install ldid
+        run: brew install ldid
 
       - name: Build package
         run: |
