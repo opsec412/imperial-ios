@@ -7,8 +7,11 @@
 #import "AimCore.h"
 #import "SkinChanger.h"
 #import "ESP.h"
-#import "dobby.h"
 #import <UIKit/UIKit.h>
+
+#include <stdint.h>
+#include <sys/types.h>
+#import "dobby.h"
 
 // MSHookFunction -> Dobby shim (substrate-free, works on sideload)
 #define MSHookFunction(target, repl, orig) \
