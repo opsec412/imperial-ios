@@ -21,7 +21,7 @@ static Il2CppDomain* g_domain = NULL;
 
 @implementation Il2Cpp
 
-+ (void)initialize {
++ (void)bootstrap {
     if (g_ready) return;
 
     g_unityFrameworkHandle = dlopen("@executable_path/Frameworks/UnityFramework.framework/UnityFramework", RTLD_NOW);
