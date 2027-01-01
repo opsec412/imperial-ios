@@ -3,26 +3,12 @@
 #import "Config.h"
 #import "Offsets.h"
 
-typedef void* (*getBone_fn2)(void* inst, int boneIdx);
-typedef v3_t (*getTransPos_fn)(void* t);
 typedef int (*getHealth_fn)(void* inst);
-
 static getHealth_fn fn_getHealth = NULL;
 static Il2CppClass* g_clsPlayerE = NULL;
+static BOOL g_healthResolved = NO;
 
-// skeleton bones we try to draw
-static const int kSkelBones[] = { BONE_HEAD, BONE_NECK, BONE_CHEST, BONE_HIPS,
-    BONE_LEFT_SHOULDER, BONE_LEFT_ELBOW, BONE_LEFT_HAND,
-    BONE_RIGHT_SHOULDER, BONE_RIGHT_ELBOW, BONE_RIGHT_HAND,
-    BONE_LEFT_LEG, BONE_LEFT_KNEE, BONE_LEFT_FOOT,
-    BONE_RIGHT_LEG, BONE_RIGHT_KNEE, BONE_RIGHT_FOOT };
-static const int kSkelLinks[][2] = {
-    {BONE_HEAD, BONE_NECK}, {BONE_NECK, BONE_CHEST}, {BONE_CHEST, BONE_HIPS},
-    {BONE_CHEST, BONE_LEFT_SHOULDER}, {BONE_LEFT_SHOULDER, BONE_LEFT_ELBOW}, {BONE_LEFT_ELBOW, BONE_LEFT_HAND},
-    {BONE_CHEST, BONE_RIGHT_SHOULDER}, {BONE_RIGHT_SHOULDER, BONE_RIGHT_ELBOW}, {BONE_RIGHT_ELBOW, BONE_RIGHT_HAND},
-    {BONE_HIPS, BONE_LEFT_LEG}, {BONE_LEFT_LEG, BONE_LEFT_KNEE}, {BONE_LEFT_KNEE, BONE_LEFT_FOOT},
-    {BONE_HIPS, BONE_RIGHT_LEG}, {BONE_RIGHT_LEG, BONE_RIGHT_KNEE}, {BONE_RIGHT_KNEE, BONE_RIGHT_FOOT},
-};
+extern void* Imp_LocalPlayer(void);
 
 @implementation ImpESPView {
     CADisplayLink* _link;
@@ -67,7 +53,8 @@ static const int kSkelLinks[][2] = {
 }
 
 static inline CGFloat dist3(v3_t a, v3_t b) {
-    float dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z; return sqrtf(dx*dx+dy*dy+dz*dz);
+    float dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
+    return sqrtf(dx*dx + dy*dy + dz*dz);
 }
 
 - (void)drawRect:(CGRect)rect {
@@ -77,19 +64,15 @@ static inline CGFloat dist3(v3_t a, v3_t b) {
 
     AimCore* aim = AimCore.shared;
     NSArray<NSValue*>* enemies = [aim cachedEnemies];
-    extern void* Imp_LocalPlayer(void);
-    local = Imp_LocalPlayer();
+    void* local = Imp_LocalPlayer();
+    v3_t myPos = {0, 0, 0};
 
-    v3_t myPos = {0,0,0};
-    if (local) {
-        // reuse aim's getPos via runtime resolution — simpler: skip if not present
-        extern Il2CppClass* g_clsPlayer;
-        // accessed via aim category; ignore if unresolvable
-    }
-
-    if (!g_clsPlayerE) {
+    if (!g_healthResolved) {
+        g_healthResolved = YES;
         g_clsPlayerE = [Il2Cpp classFromName:NS_ROOT name:CLS_PLAYER];
-        if (g_clsPlayerE) fn_getHealth = (getHealth_fn)[Il2Cpp methodPtr:g_clsPlayerE name:"get_Health" argc:0];
+        if (g_clsPlayerE) {
+            fn_getHealth = (getHealth_fn)[Il2Cpp methodPtr:g_clsPlayerE name:"get_Health" argc:0];
+        }
     }
 
     for (NSValue* v in enemies) {
@@ -108,7 +91,7 @@ static inline CGFloat dist3(v3_t a, v3_t b) {
         CGRect box = CGRectMake(hs.x - w/2, hs.y, w, h);
 
         UIColor* col = c.espVisibleColorSplit
-            ? [UIColor colorWithRed:1.0 green:0.2 blue:0.4 alpha:1.0]   // red = visible enemy
+            ? [UIColor colorWithRed:1.0 green:0.2 blue:0.4 alpha:1.0]
             : [UIColor colorWithRed:1.0 green:0.85 blue:0.1 alpha:1.0];
         CGContextSetStrokeColorWithColor(ctx, col.CGColor);
         CGContextSetLineWidth(ctx, 1.4);
@@ -117,12 +100,12 @@ static inline CGFloat dist3(v3_t a, v3_t b) {
 
         if (c.espHeadDot) {
             CGContextSetFillColorWithColor(ctx, col.CGColor);
-            CGContextFillEllipseInRect(ctx, CGRectMake(hs.x-3, hs.y-3, 6, 6));
+            CGContextFillEllipseInRect(ctx, CGRectMake(hs.x - 3, hs.y - 3, 6, 6));
         }
 
         if (c.espSnapline) {
             CGContextSetLineWidth(ctx, 1.0);
-            CGContextMoveToPoint(ctx, rect.size.width*0.5, rect.size.height);
+            CGContextMoveToPoint(ctx, rect.size.width * 0.5, rect.size.height);
             CGContextAddLineToPoint(ctx, hs.x, hs.y);
             CGContextStrokePath(ctx);
         }
@@ -151,29 +134,12 @@ static inline CGFloat dist3(v3_t a, v3_t b) {
             int hp = fn_getHealth(p);
             CGFloat pct = MAX(0, MIN(1, hp / 100.0));
             CGRect bgBar = CGRectMake(box.origin.x - 5, box.origin.y, 3, box.size.height);
-            CGRect hpBar = CGRectMake(box.origin.x - 5, box.origin.y + box.size.height*(1-pct), 3, box.size.height*pct);
+            CGRect hpBar = CGRectMake(box.origin.x - 5, box.origin.y + box.size.height * (1 - pct), 3, box.size.height * pct);
             CGContextSetFillColorWithColor(ctx, UIColor.blackColor.CGColor);
             CGContextFillRect(ctx, bgBar);
             CGContextSetFillColorWithColor(ctx,
-                [UIColor colorWithRed:1-pct green:pct blue:0.0 alpha:1.0].CGColor);
+                [UIColor colorWithRed:1 - pct green:pct blue:0.0 alpha:1.0].CGColor);
             CGContextFillRect(ctx, hpBar);
-        }
-
-        if (c.espSkeleton) {
-            // skeleton draw: read bones via aim's helper
-            for (size_t i = 0; i < sizeof(kSkelLinks)/sizeof(kSkelLinks[0]); i++) {
-                int a = kSkelLinks[i][0], b = kSkelLinks[i][1];
-                v3_t wa, wb;
-                wa = [aim aimPointForTarget:p];   // fallback: head position
-                wb = wa;
-                // Note: full per-bone walk happens through aim.fn_getBone; kept
-                // as the aim-point fallback if bone resolution fails silently.
-                v2_t sa = [aim worldToScreen:wa];
-                v2_t sb = [aim worldToScreen:wb];
-                CGContextMoveToPoint(ctx, sa.x, sa.y);
-                CGContextAddLineToPoint(ctx, sb.x, sb.y);
-            }
-            CGContextStrokePath(ctx);
         }
     }
 }
