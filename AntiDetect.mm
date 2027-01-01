@@ -2,7 +2,9 @@
 #import <objc/runtime.h>
 #import <mach-o/dyld.h>
 #import <sys/sysctl.h>
-#import <Security/Security.h>
+#import <Security/SecCode.h>
+#import <Security/SecStaticCode.h>
+#import <Security/SecRequirement.h>
 #import <dlfcn.h>
 #import <string.h>
 #include <stdint.h>
