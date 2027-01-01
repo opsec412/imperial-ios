@@ -5,25 +5,13 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: macos-13
     env:
-      THEOS: /home/runner/theos
-      DEBIAN_FRONTEND: noninteractive
+      THEOS: /Users/runner/theos
 
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4
-
-      - name: Install build deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential perl git curl fakeroot libtinfo5 libz-dev wget unzip
-
-      - name: Install ldid
-        run: |
-          wget -q https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64 -O /tmp/ldid
-          sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
-          ldid -v || true
 
       - name: Install Theos
         run: |
@@ -45,27 +33,6 @@ jobs:
             rm -rf sdks-master master.zip
           fi
           ls -la "$THEOS/sdks/"
-
-      - name: Install Swift iOS toolchain (clang wrapper)
-        run: |
-          # Theos on linux needs a cross-toolchain pointing at the SDK.
-          # The theos bundled clang wrapper works once THEOS is set.
-          cd "$THEOS"
-          ls toolchain/ || true
-
-      - name: Download iOS toolchain (linux cross)
-        run: |
-          set -e
-          cd "$THEOS"
-          mkdir -p toolchain/linux/iphone
-          cd toolchain/linux/iphone
-          if [ ! -f "bin/clang" ]; then
-            wget -q https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain.tar.xz -O /tmp/tc.tar.xz || true
-            if [ -f /tmp/tc.tar.xz ]; then
-              tar xf /tmp/tc.tar.xz --strip-components=1 || true
-            fi
-          fi
-          ls -la bin/ || true
 
       - name: Build package
         run: |
